@@ -1,7 +1,7 @@
 /* as-core.js v1.0 — noyau commun de « Mon AS » (élèves) et « Gestion AS » (professeur).
    Ce fichier est IDENTIQUE dans les deux applications (copie à garder synchronisée).
    Contenu : liste des activités, validation de la fiche d'inscription, format d'échange (QR code / tableur),
-   rapprochement nom saisi par l'élève ↔ liste du portail Mes Apps EPS, dessin de la carte d'AS.
+   rapprochement nom saisi par l'élève ↔ liste du portail MesAppsEPS Prof, dessin de la carte d'AS.
    100 % local : aucune donnée n'est envoyée sur Internet. */
 (function (root) {
 'use strict';

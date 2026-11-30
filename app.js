@@ -1,4 +1,4 @@
-/* Gestion AS — application professeur (intégrée au portail Mes Apps EPS). 100 % local. */
+/* Gestion AS — application professeur (intégrée au portail MesAppsEPS Prof). 100 % local. */
 (function(){
 'use strict';
 const A=window.ASCORE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

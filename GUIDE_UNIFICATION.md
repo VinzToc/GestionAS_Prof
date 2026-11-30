@@ -4,8 +4,8 @@ Deux applications statiques (aucun serveur, 100 % local, RGPD) qui remplacent «
 
 | Dossier | Rôle | À déposer dans |
 |---|---|---|
-| `mon-as/` | App **élève** : fiche d'inscription 2026-2027, signatures élève + responsable, carte d'AS, QR d'inscription | portail *Applis EPS Élèves* |
-| `gestion-as/` | App **professeur** : réception, rapprochement, fiches, cartes, appel, exports | portail *Mes Apps EPS* (prof) |
+| `mon-as/` | App **élève** : fiche d'inscription 2026-2027, signatures élève + responsable, carte d'AS, QR d'inscription | portail *MesAppsEPS Élève* |
+| `gestion-as/` | App **professeur** : réception, rapprochement, fiches, cartes, appel, exports | portail *MesAppsEPS Prof* (prof) |
 
 ## Parcours
 1. L'élève ouvre **Mon AS** (avec son responsable), remplit la fiche en plusieurs fois si besoin (brouillon enregistré sur l'appareil) et fait signer.
