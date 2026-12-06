@@ -25,10 +25,10 @@
     <div class="row" style="margin-top:0">
       <button class="btn" id="bScan">📷 Scanner un QR</button>
       <button class="btn b" id="bPaste">Coller un code</button>
-      <button class="btn r" id="bFile">Import CSV des élèves</button>
+      <button class="btn r" id="bFile">Import CSV des inscriptions (ENT Neo)</button>
       <input type="file" id="fileIn" accept=".csv,.txt" multiple hidden>
     </div>
-    <p class="hint">Import possible depuis un formulaire ENT Neo ou une liste d'élèves Pronote. Le nom de l'élève sera rapproché de celui enregistré dans le portail MesAppsEPS Prof.</p>
+    <p class="hint">Import possible depuis un formulaire ENT Neo. Le nom de l'élève sera rapproché de celui enregistré dans le portail MesAppsEPS Prof (liste importée via le bouton « Import des élèves depuis MesAppsEPS » du bandeau).</p>
     <div id="queue"></div>
   </div>
   <div class="card"><h2>👥 Élèves</h2>
@@ -37,7 +37,7 @@
       <select id="fst"><option value="ins">Inscrits</option><option value="all">Tous les élèves</option><option value="coti">Cotisation à régler</option><option value="lic">Licence manquante</option><option value="pap">Fiche signée manquante</option></select></div>
     <p class="hint" id="cnt"></p>
     <ul class="lst scrl" id="lst"></ul>
-    <div id="vide" class="hint" hidden>Aucun élève dans le portail. Importez d'abord le fichier Pronote dans l'onglet « Paramètres de l'AS ».</div>
+    <div id="vide" class="hint" hidden>Aucun élève dans le portail. Utilisez le bouton « 👥 Import des élèves depuis MesAppsEPS » du bandeau en haut de l'écran.</div>
   </div>
 </section>
 
@@ -133,6 +133,7 @@
 <script src="legacy.js"></script>
 <script src="version.js"></script>
 <script src="app.js"></script>
+<script src="portail-barre.js" data-pdc="prof" defer></script>
 <script src="footer.js" data-pdc="prof" data-bandeau="non" defer></script>
 </body>
 </html>
