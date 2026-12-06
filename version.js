@@ -1,1 +1,1 @@
-window.VERSION='1.4.11';
+window.VERSION='1.4.12';
