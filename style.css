@@ -102,3 +102,5 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .al b{display:block;margin-bottom:6px;font-size:.88rem}
 .al .ck{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
 .al .ck input{width:20px;height:20px;flex:none}
+
+#maj{position:fixed;left:0;right:0;top:0;z-index:300;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:linear-gradient(135deg,#ffc02e,#ff6a00);color:#14151a;font-weight:800;font-size:.92rem;text-align:center;box-shadow:0 4px 16px #0008}#maj[hidden]{display:none}#maj .btn{background:#14151a;color:#fff;box-shadow:none}

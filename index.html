@@ -111,9 +111,11 @@
   <div class="card"><h2>🧹 Nettoyage</h2>
     <div class="row" style="margin-top:0"><button class="btn dng" id="clearAS">Effacer toutes les données AS</button></div>
     <p class="hint">Efface inscriptions, suivi et présences de tous les élèves (la liste Pronote est conservée). À faire en début de saison après export.</p></div>
-  <p class="foot">Données conservées uniquement sur cet appareil · <span id="ver"></span></p>
+  <p class="foot">Données conservées uniquement sur cet appareil · <span id="ver"></span><br><button class="btn r sm" id="majBtn" type="button" style="margin-top:8px">🔄 Rechercher une mise à jour</button></p>
 </section>
 </main>
+
+<div id="maj" hidden><span id="majTx"></span><button class="btn sm" id="majOk" type="button">Mettre à jour</button></div>
 
 <nav class="tabs"><button class="on" data-p="p-ins"><i>📝</i>Inscriptions<span class="nb" id="nbq" hidden></span></button><button data-p="p-car"><i>🪪</i>Cartes d'AS</button><button data-p="p-app"><i>✅</i>Appel</button><button data-p="p-don"><i>⚙️</i>Paramètres de l'AS</button></nav>
 
