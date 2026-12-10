@@ -100,12 +100,13 @@
     <p class="hint" id="svAuto"></p>
     <div class="row" style="margin-top:10px" id="svBtns"></div></div>
   <div class="card"><h2>📤 Export</h2>
-    <div class="row" style="margin-top:0"><button class="btn" id="xAS">Inscrits et statistiques (.xlsx)</button></div>
-    <p class="hint">Un classeur lisible dans Excel : feuilles « Inscrits », « Stats activités », « Stats élèves » et « Présences ».</p></div>
+    <div class="row" style="margin-top:0"><button class="btn" id="xAS">Inscrits et statistiques (.xlsx)</button><button class="btn b" id="xJson">Sauvegarde complète (.json)</button></div>
+    <p class="hint">Le classeur Excel est lisible directement : feuilles « Inscrits », « Stats activités », « Stats élèves » et « Présences ». La sauvegarde .json contient tous les réglages et toutes les données de l'appli (inscriptions, dossiers, présences, lien de paiement) : conservez-la pour changer d'appareil ou restaurer.</p></div>
   <div class="card"><h2>📂 Import</h2>
     <div class="row" style="margin-top:0"><button class="btn" id="iEleves">Import CSV des élèves</button><input type="file" id="fEleves" accept=".csv,.txt" hidden>
-      <button class="btn r" id="xOpuss">CSV OPUSS UNSS (inscrits)</button></div>
-    <p class="hint">Import possible depuis un formulaire ENT Neo ou une liste d'élèves Pronote. Le nom de l'élève sera rapproché de celui enregistré dans le portail Mes Apps EPS. Le fichier « CSV OPUSS UNSS » reprend les inscrits au format attendu par OPUSS.</p>
+      <button class="btn r" id="xOpuss">CSV OPUSS UNSS (inscrits)</button>
+      <button class="btn b" id="iJson">Restaurer une sauvegarde (.json)</button><input type="file" id="fJson" accept=".json,application/json" hidden></div>
+    <p class="hint">Import possible depuis un formulaire ENT Neo ou une liste d'élèves Pronote. Le nom de l'élève sera rapproché de celui enregistré dans le portail Mes Apps EPS. Le fichier « CSV OPUSS UNSS » reprend les inscrits au format attendu par OPUSS. « Restaurer une sauvegarde » relit un fichier .json créé par le bouton « Sauvegarde complète » : réglages et données sont fusionnés avec ceux de cet appareil.</p>
     <p class="hint" id="meta"></p></div>
   <div class="card"><h2>🧹 Nettoyage</h2>
     <div class="row" style="margin-top:0"><button class="btn dng" id="clearAS">Effacer toutes les données AS</button></div>
