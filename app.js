@@ -240,9 +240,16 @@ $('xJson').onclick=()=>{try{
  dl(new Blob([JSON.stringify(o)],{type:'application/json'}),'Gestion_AS_sauvegarde_'+new Date().toISOString().slice(0,10)+'.json');
  toast('Sauvegarde créée ('+eleves.length+' élève'+(eleves.length>1?'s':'')+')')}catch(e){toast(e.message)}};
 $('iJson').onclick=()=>$('fJson').click();
-$('fJson').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
- try{const o=JSON.parse(await readText(f));if(!o||o.app!=='gestion_as'||o.type!=='sauvegarde'||!Array.isArray(o.eleves))throw new Error('Ce fichier n’est pas une sauvegarde Gestion AS (.json).');
-  if(!confirm('Restaurer cette sauvegarde ('+o.eleves.length+' élève'+(o.eleves.length>1?'s':'')+(o.date?', du '+new Date(o.date).toLocaleDateString('fr-FR'):'')+') ?\nLes réglages seront remplacés ; les données seront fusionnées avec celles de cet appareil.'))return;
+$('fJson').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;
+ toast('Lecture de « '+f.name+' »…');let o;
+ try{o=JSON.parse(await readText(f));if(!o||o.app!=='gestion_as'||o.type!=='sauvegarde'||!Array.isArray(o.eleves))throw new Error('Ce fichier n’est pas une sauvegarde Gestion AS (.json).')}
+ catch(e){ev.target.value='';alert(e instanceof SyntaxError?'Fichier illisible : ce n’est pas une sauvegarde Gestion AS.':(e.message||String(e)));return}
+ ev.target.value='';
+ $('rsTx').textContent='Sauvegarde de '+o.eleves.length+' élève'+(o.eleves.length>1?'s':'')+(o.date?', créée le '+new Date(o.date).toLocaleDateString('fr-FR'):'')+'. Les réglages seront remplacés ; les données seront fusionnées avec celles de cet appareil.';
+ $('rsX').onclick=()=>$('dRest').close();
+ $('rsOk').onclick=async()=>{$('dRest').close();try{await restaure(o)}catch(e){alert(e.message||String(e))}};
+ $('dRest').showModal()};
+async function restaure(o){
   const c=o.config||{};
   if(c.reglages&&typeof c.reglages==='object')try{localStorage.setItem(CFG,JSON.stringify(A.cfgClean(c.reglages)))}catch(e){}
   if(c.cotisation&&typeof c.cotisation==='object'){const u=A.clean(c.cotisation.u||''),m=A.clean(c.cotisation.m||'');try{localStorage.setItem(CK,JSON.stringify({u:cotisOk(u)?u:'',m}))}catch(e){}}
@@ -258,8 +265,7 @@ $('fJson').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(
    const ls=x[PRE]&&Array.isArray(x[PRE].lignes)?x[PRE].lignes:[];for(const l of ls)if(l&&l.Date)await EPS.addLigne(PRE,e.id,l);
    ok++}
   cfgAppliquer();renderCfg();renderCotis();alertesInit();await load();
-  toast('Sauvegarde restaurée : '+ok+' élève'+(ok>1?'s':'')+(cree?' ('+cree+' ajouté'+(cree>1?'s':'')+' à la liste)':''))}
- catch(e){alert(e.message||e)}};
+  alert('Sauvegarde restaurée : '+ok+' élève'+(ok>1?'s':'')+(cree?' ('+cree+' ajouté'+(cree>1?'s':'')+' à la liste)':'')+'.')}
 
 /* ---------- Remontée vers MesAppsEPS + sauvegarde automatique dans le dossier de MesAppsEPS ---------- */
 /* Les données sont écrites dans la base commune « MesAppsEPS » (même domaine que le portail) à chaque saisie.

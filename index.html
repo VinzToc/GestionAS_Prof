@@ -105,7 +105,7 @@
   <div class="card"><h2>📂 Import</h2>
     <div class="row" style="margin-top:0"><button class="btn" id="iEleves">Import CSV des élèves</button><input type="file" id="fEleves" accept=".csv,.txt" hidden>
       <button class="btn r" id="xOpuss">CSV OPUSS UNSS (inscrits)</button>
-      <button class="btn b" id="iJson">Restaurer une sauvegarde (.json)</button><input type="file" id="fJson" accept=".json,application/json" hidden></div>
+      <button class="btn b" id="iJson">Restaurer une sauvegarde (.json)</button><input type="file" id="fJson" hidden></div>
     <p class="hint">Import possible depuis un formulaire ENT Neo ou une liste d'élèves Pronote. Le nom de l'élève sera rapproché de celui enregistré dans le portail Mes Apps EPS. Le fichier « CSV OPUSS UNSS » reprend les inscrits au format attendu par OPUSS. « Restaurer une sauvegarde » relit un fichier .json créé par le bouton « Sauvegarde complète » : réglages et données sont fusionnés avec ceux de cet appareil.</p>
     <p class="hint" id="meta"></p></div>
   <div class="card"><h2>🧹 Nettoyage</h2>
@@ -120,6 +120,8 @@
 <div id="scan"><div class="scanbox"><div class="scanhd"><b id="scanTx">Scanner</b><button class="btn r sm" id="scanX" type="button">✕ Fermer</button></div>
 <div class="scanview"><video id="vid" playsinline muted></video><i class="ret"></i><div class="flash" id="flash" hidden></div></div>
 <p class="hint">Placez le QR code dans le cadre, à 15-20 cm. Demandez à l'élève de monter la luminosité de son écran.</p></div></div>
+
+<dialog id="dRest"><h3>Restaurer une sauvegarde</h3><p id="rsTx" class="hint" style="font-size:.92rem"></p><div class="row"><button class="btn" id="rsOk" type="button">Restaurer</button><button class="btn r" id="rsX" type="button">Annuler</button></div></dialog>
 
 <dialog id="dPaste"><h3>Coller un code</h3><textarea id="pasteTx" rows="5" placeholder="Contenu du QR code…"></textarea><div class="row"><button class="btn" id="pasteOk">Valider</button><button class="btn r" id="pasteX">Annuler</button></div></dialog>
 
