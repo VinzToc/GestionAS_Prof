@@ -302,6 +302,18 @@ async function renderMeta(){try{const m=await EPS.meta();$('meta').textContent=m
 
 function render(){fillSel($('fcl'));renderKpis();renderList();renderQueue();renderCartes();renderAppel();renderMeta();svRender();svPlanifie()}
 renderCfg();renderCotis();alertesInit();load().then(svInit);
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- Mises à jour de l'application ---------- */
+const vNum=v=>String(v||'').split('.').map(x=>parseInt(x,10)||0);
+const plusRecent=(a,b)=>{const x=vNum(a),y=vNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+async function versionServeur(){try{const t=await(await fetch('version.js?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/VERSION\s*=\s*['"]([\d.]+)['"]/);return m?m[1]:''}catch(e){return''}}
+async function majMaintenant(){try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}}catch(e){}
+ location.replace(location.pathname+'?maj='+Date.now())}
+async function verifMaj(manuel){const v=await versionServeur();
+ if(v&&plusRecent(v,window.VERSION)){$('majTx').textContent='Nouvelle version disponible : v'+v+' (vous avez v'+window.VERSION+').';$('maj').hidden=false;if(manuel)toast('Nouvelle version : v'+v)}
+ else{$('maj').hidden=true;if(manuel)toast(v?'✅ L’application est à jour (v'+window.VERSION+').':'Impossible de vérifier : pas de connexion ?')}}
+$('majOk').onclick=majMaintenant;$('majBtn').onclick=()=>verifMaj(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifMaj(false)});verifMaj(false);
+if(location.search.indexOf('maj=')>=0)try{history.replaceState(null,'',location.pathname)}catch(e){}
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});
 window.__gas={classeurStats,alertes,load,recoit,traiteTexte,importeFichier,get L(){return L},get queue(){return queue},fiche,piecesManquantes};
 })();
