@@ -57,6 +57,10 @@
   <div class="card"><h2>✅ Faire l'appel</h2>
     <div class="g2"><div class="f"><label for="aDate">Date</label><input type="date" id="aDate"></div>
       <div class="f"><label for="aAct">Activité</label><input type="text" id="aAct" list="aActs" placeholder="ex : Badminton"><datalist id="aActs"></datalist></div></div>
+    <div class="al"><b>🔔 Alerter au scan d'une carte si :</b>
+      <label class="ck"><input type="checkbox" id="alCot"><span>la cotisation n'est pas réglée</span></label>
+      <label class="ck"><input type="checkbox" id="alPap"><span>la fiche signée n'est pas rendue</span></label>
+      <label class="ck"><input type="checkbox" id="alLic"><span>le n° de licence UNSS n'est pas saisi</span></label></div>
     <div class="row" style="margin-top:0"><button class="btn" id="aScan">📷 Scanner les cartes</button></div>
     <div class="f"><label for="aQ">Ajout manuel</label><input type="search" id="aQ" placeholder="Taper un nom…"></div>
     <ul class="lst" id="aRes"></ul>
@@ -86,24 +90,25 @@
     <p class="hint" id="cMsg"></p>
     <div id="cDiff" hidden>
       <h2 style="margin-top:16px">Faire connaître le lien aux élèves</h2>
-      <p class="hint" style="margin-top:0">Les élèves n'ont pas accès à cet appareil : le lien doit leur parvenir une fois. <b>Option 1</b> : envoyez-leur ce lien Mon AS (ENT, Pronote, QR code) ; il enregistre le lien de paiement sur leur téléphone à l'ouverture. <b>Option 2</b> : déposez le fichier config.json dans le dépôt Mon_AS_Eleves : tous les élèves le reçoivent automatiquement.</p>
+      <p class="hint" style="margin-top:0">Les élèves n'ont pas accès à cet appareil : le lien doit leur parvenir une fois. <b>Option 1</b> : envoyez-leur ce lien Mon AS (ENT, Pronote, message…) ; il enregistre le lien de paiement sur leur téléphone à l'ouverture. <b>Option 2</b> : déposez le fichier config.json dans le dépôt Mon_AS_Eleves : tous les élèves le reçoivent automatiquement.</p>
       <div class="f"><label for="cLien">Lien Mon AS à donner aux élèves</label><input type="text" id="cLien" readonly></div>
-      <div class="row" style="margin-top:0"><button class="btn b sm" id="cCopy">Copier le lien</button><button class="btn r sm" id="cQrBtn">Afficher en QR code</button><button class="btn r sm" id="cCfg">Télécharger config.json</button></div>
-      <div class="qrbox" id="cQrBox" hidden style="margin-top:12px"><canvas id="cQr"></canvas></div>
+      <div class="row" style="margin-top:0"><button class="btn b sm" id="cCopy">Copier le lien</button><button class="btn r sm" id="cCfg">Télécharger config.json</button></div>
     </div>
   </div>
-  <div class="card"><h2>📤 Exports</h2>
-    <div class="row" style="margin-top:0">
-      <button class="btn" id="xAS">Classeur AS (.xlsx)</button>
-      <button class="btn b" id="xAll">Classeur global portail (.xlsx)</button>
-      <button class="btn r" id="xOpuss">Liste des inscrits (OPUSS, .csv)</button>
-    </div>
-    <p class="hint">Le classeur AS contient les feuilles « inscription_as », « gestion_as » et « gestion_as_presences ». Il peut être réimporté dans le portail MesAppsEPS Prof.</p></div>
-  <div class="card"><h2>📂 Imports</h2>
-    <div class="row" style="margin-top:0"><button class="btn" id="iEleves">Liste élèves (CSV Pronote ou xlsx portail)</button><input type="file" id="fEleves" accept=".csv,.xlsx" hidden></div>
+  <div class="card"><h2>💾 Sauvegarde et MesAppsEPS</h2>
+    <p class="hint" style="margin-top:0" id="svRemonte"></p>
+    <p class="hint" id="svAuto"></p>
+    <div class="row" style="margin-top:10px" id="svBtns"></div></div>
+  <div class="card"><h2>📤 Export</h2>
+    <div class="row" style="margin-top:0"><button class="btn" id="xAS">Inscrits et statistiques (.xlsx)</button></div>
+    <p class="hint">Un classeur lisible dans Excel : feuilles « Inscrits », « Stats activités », « Stats élèves » et « Présences ».</p></div>
+  <div class="card"><h2>📂 Import</h2>
+    <div class="row" style="margin-top:0"><button class="btn" id="iEleves">Import CSV des élèves</button><input type="file" id="fEleves" accept=".csv,.txt" hidden>
+      <button class="btn r" id="xOpuss">CSV OPUSS UNSS (inscrits)</button></div>
+    <p class="hint">Import possible depuis un formulaire ENT Neo ou une liste d'élèves Pronote. Le nom de l'élève sera rapproché de celui enregistré dans le portail Mes Apps EPS. Le fichier « CSV OPUSS UNSS » reprend les inscrits au format attendu par OPUSS.</p>
     <p class="hint" id="meta"></p></div>
   <div class="card"><h2>🧹 Nettoyage</h2>
-    <div class="row" style="margin-top:0"><button class="btn r" id="clearAS">Effacer toutes les données AS</button></div>
+    <div class="row" style="margin-top:0"><button class="btn dng" id="clearAS">Effacer toutes les données AS</button></div>
     <p class="hint">Efface inscriptions, suivi et présences de tous les élèves (la liste Pronote est conservée). À faire en début de saison après export.</p></div>
   <p class="foot">Données conservées uniquement sur cet appareil · <span id="ver"></span></p>
 </section>
@@ -130,6 +135,7 @@
 <script src="lib/jspdf-2.5.1.umd.min.js"></script>
 <script src="eps-core.js"></script>
 <script src="as-core.js"></script>
+<script src="xlsx-simple.js"></script>
 <script src="legacy.js"></script>
 <script src="version.js"></script>
 <script src="app.js"></script>
