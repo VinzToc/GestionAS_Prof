@@ -101,13 +101,14 @@ const classes=()=>[...new Set(L.map(e=>e.classe).filter(Boolean))].sort((a,b)=>a
 function fillSel(sel,all){const v=sel.value,c=classes();sel.innerHTML='<option value="">Toutes les classes</option>'+c.map(x=>`<option>${esc(x)}</option>`).join('');if(c.includes(v))sel.value=v}
 function pills(e){const g=G(e),p=(ok,t)=>`<span class="pill ${ok?'ok':'ko'}">${t}</span>`,out=[
  p(inscrit(e),'inscription'),p(g.Cotisation==='Oui','cotisation'),p(!!licence(e),'licence'),p(g.Dossier_papier==='Oui','fiche')];
+ if(g.Section_sportive==='Oui')out.push('<span class="pill">section sportive</span>');
  const n=PL(e).length;if(n)out.push(`<span class="pill">${n} présence${n>1?'s':''}</span>`);return out.join('')}
 function renderList(){
  $('vide').hidden=!!L.length;
  const q=A.norm($('q').value),cl=$('fcl').value,st=$('fst').value;
  let l=L.filter(e=>(!cl||e.classe===cl));
  if(q)l=l.filter(e=>A.norm(e.nom+e.prenom+e.classe).includes(q));
- else l=l.filter(e=>st==='all'?true:st==='ins'?inscrit(e):inscrit(e)&&(st==='coti'?G(e).Cotisation!=='Oui':st==='lic'?!licence(e):G(e).Dossier_papier!=='Oui'));
+ else l=l.filter(e=>st==='all'?true:st==='ins'?inscrit(e):inscrit(e)&&(st==='sect'?G(e).Section_sportive==='Oui':st==='coti'?G(e).Cotisation!=='Oui':st==='lic'?!licence(e):G(e).Dossier_papier!=='Oui'));
  $('cnt').textContent=l.length+' élève'+(l.length>1?'s':'')+(q?' (recherche dans toute la liste)':'');
  $('lst').innerHTML=l.slice(0,300).map(e=>`<li><div class="cl"><span class="nm">${esc(e.nom)} ${esc(A.tc(e.prenom))}</span> <span class="sb">· ${esc(e.classe)}</span></div><div class="act"><span class="pls">${inscrit(e)?pills(e):'<span class="pill ko">inscription</span>'}</span><button class="btn b ed" data-id="${esc(e.id)}" title="Ouvrir la fiche" aria-label="Ouvrir la fiche">✏️</button></div></li>`).join('')}
 ['q','fcl','fst'].forEach(i=>$(i).addEventListener('input',renderList));
@@ -121,10 +122,10 @@ function fiche(id){const e=L.find(x=>x.id===id);if(!e)return;curId=id;const r=R(
  $('fTitre').textContent=nomc(e)+' · '+(e.classe||'');
  const kv=[['Naissance',A.frDate(r.Naissance||e.naissance)+(r.Lieu_naissance?' à '+r.Lieu_naissance:'')],['Sexe',r.Sexe],['Responsable',[r.Nom_responsable,r.Qualite_responsable&&'('+r.Qualite_responsable+')'].filter(Boolean).join(' ')],['Téléphone',r.Telephone_responsable],['E-mail',r.Mail_responsable],['Activités',r.Activites],['Compétitions',r.Competitions_UNSS],['Sport partagé',r.Sport_partage],['Club',r.Club],['Droit à l’image',r.Droit_image],['Inscription du',A.frDate(r.Date_signature)]].filter(x=>x[1]);
  $('fInfo').innerHTML=kv.length?'<div class="kv">'+kv.map(([k,v])=>`<b>${k}</b><span>${esc(v)}</span>`).join('')+'</div>':'<p class="hint">Pas encore de fiche d’inscription reçue.</p>';
- const g=G(e);$('fIns').checked=inscrit(e);$('fCoti').checked=g.Cotisation==='Oui';$('fPap').checked=g.Dossier_papier==='Oui';$('fLic').value=licence(e);$('fJo').value=jo(e);$('fNotes').value=g.Notes||'';
+ const g=G(e);$('fIns').checked=inscrit(e);$('fCoti').checked=g.Cotisation==='Oui';$('fPap').checked=g.Dossier_papier==='Oui';$('fSect').checked=g.Section_sportive==='Oui';$('fLic').value=licence(e);$('fJo').value=jo(e);$('fNotes').value=g.Notes||'';
  $('dFiche').showModal()}
 $('fX').onclick=()=>$('dFiche').close();
-$('fOk').onclick=async()=>{await EPS.setExt(GES,curId,{Inscrit:$('fIns').checked?'Oui':'Non',Cotisation:$('fCoti').checked?'Oui':'Non',Dossier_papier:$('fPap').checked?'Oui':'Non',Licence:A.clean($('fLic').value),Jeune_officiel:A.clean($('fJo').value),Notes:A.clean($('fNotes').value)});$('dFiche').close();await load()};
+$('fOk').onclick=async()=>{await EPS.setExt(GES,curId,{Inscrit:$('fIns').checked?'Oui':'Non',Cotisation:$('fCoti').checked?'Oui':'Non',Dossier_papier:$('fPap').checked?'Oui':'Non',Section_sportive:$('fSect').checked?'Oui':'Non',Licence:A.clean($('fLic').value),Jeune_officiel:A.clean($('fJo').value),Notes:A.clean($('fNotes').value)});$('dFiche').close();await load()};
 $('fDel').onclick=async()=>{await EPS.setExt(GES,curId,{Inscrit:'Non'});$('dFiche').close();await load()};
 
 /* ---------- Cartes ---------- */
@@ -215,8 +216,8 @@ function classeurStats(){
  const I=L.filter(e=>inscrit(e)),ph=L.filter(e=>PL(e).length),seances=new Map(),pres=[];
  L.forEach(e=>PL(e).forEach(l=>{const k=l.Date+'|'+(l.Activite||'');if(!seances.has(k))seances.set(k,{d:l.Date,a:l.Activite||'',n:0});seances.get(k).n++;pres.push([l.Date,l.Activite||'',e.nom,A.tc(e.prenom),e.classe])}));
  const N=seances.size,act={};seances.forEach(s=>{const a=s.a||'(sans activité)';act[a]=act[a]||{s:0,p:0};act[a].s++;act[a].p+=s.n});
- const ins=[['Nom','Prénom','Classe','Sexe','Date de naissance','N° licence','N° jeune officiel','Cotisation réglée','Fiche signée rendue','Activités','Compétitions UNSS','Notes'],
-  ...I.map(e=>{const r=R(e)||{},g=G(e);return[e.nom,A.tc(e.prenom),e.classe,r.Sexe||'',A.frDate(r.Naissance||e.naissance),licence(e),jo(e),g.Cotisation==='Oui'?'Oui':'Non',g.Dossier_papier==='Oui'?'Oui':'Non',r.Activites||'',r.Competitions_UNSS||'',g.Notes||'']})];
+ const ins=[['Nom','Prénom','Classe','Sexe','Date de naissance','N° licence','N° jeune officiel','Cotisation réglée','Fiche signée rendue','Section sportive','Activités','Compétitions UNSS','Notes'],
+  ...I.map(e=>{const r=R(e)||{},g=G(e);return[e.nom,A.tc(e.prenom),e.classe,r.Sexe||'',A.frDate(r.Naissance||e.naissance),licence(e),jo(e),g.Cotisation==='Oui'?'Oui':'Non',g.Dossier_papier==='Oui'?'Oui':'Non',g.Section_sportive==='Oui'?'Oui':'Non',r.Activites||'',r.Competitions_UNSS||'',g.Notes||'']})];
  const sa=[['Activité','Séances','Présences','Moyenne par séance'],...Object.entries(act).sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([a,v])=>[a,v.s,v.p,+(v.p/v.s).toFixed(1)])];
  const se=[['Nom','Prénom','Classe','Inscrit','Présences','Assiduité (%)'],...L.filter(e=>inscrit(e)||PL(e).length).sort(byName).map(e=>[e.nom,A.tc(e.prenom),e.classe,inscrit(e)?'Oui':'Non',PL(e).length,N?Math.round(100*PL(e).length/N):0])];
  const pr=[['Date','Activité','Nom','Prénom','Classe'],...pres.sort((a,b)=>String(a[0]).localeCompare(String(b[0]))||a[2].localeCompare(b[2],'fr'))];
