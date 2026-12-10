@@ -34,7 +34,7 @@
   <div class="card"><h2>👥 Élèves</h2>
     <div class="filters"><input type="search" id="q" placeholder="Rechercher (dans toute la liste)…">
       <select id="fcl"></select>
-      <select id="fst"><option value="ins">Inscrits</option><option value="all">Tous les élèves</option><option value="coti">Cotisation à régler</option><option value="lic">Licence manquante</option><option value="pap">Fiche signée manquante</option></select></div>
+      <select id="fst"><option value="ins">Inscrits</option><option value="all">Tous les élèves</option><option value="coti">Cotisation à régler</option><option value="lic">Licence manquante</option><option value="pap">Fiche signée manquante</option><option value="sect">Section sportive</option></select></div>
     <p class="hint" id="cnt"></p>
     <ul class="lst scrl" id="lst"></ul>
     <div id="vide" class="hint" hidden>Aucun élève dans le portail. Utilisez le bouton « 👥 Import des élèves depuis MesAppsEPS » du bandeau en haut de l'écran.</div>
@@ -100,12 +100,13 @@
     <p class="hint" id="svAuto"></p>
     <div class="row" style="margin-top:10px" id="svBtns"></div></div>
   <div class="card"><h2>📤 Export</h2>
-    <div class="row" style="margin-top:0"><button class="btn" id="xAS">Inscrits et statistiques (.xlsx)</button></div>
-    <p class="hint">Un classeur lisible dans Excel : feuilles « Inscrits », « Stats activités », « Stats élèves » et « Présences ».</p></div>
+    <div class="row" style="margin-top:0"><button class="btn" id="xAS">Inscrits et statistiques (.xlsx)</button><button class="btn b" id="xJson">Sauvegarde complète (.json)</button></div>
+    <p class="hint">Le classeur Excel est lisible directement : feuilles « Inscrits », « Stats activités », « Stats élèves » et « Présences ». La sauvegarde .json contient tous les réglages et toutes les données de l'appli (inscriptions, dossiers, présences, lien de paiement) : conservez-la pour changer d'appareil ou restaurer.</p></div>
   <div class="card"><h2>📂 Import</h2>
     <div class="row" style="margin-top:0"><button class="btn" id="iEleves">Import CSV des élèves</button><input type="file" id="fEleves" accept=".csv,.txt" hidden>
-      <button class="btn r" id="xOpuss">CSV OPUSS UNSS (inscrits)</button></div>
-    <p class="hint">Import possible depuis un formulaire ENT Neo ou une liste d'élèves Pronote. Le nom de l'élève sera rapproché de celui enregistré dans le portail Mes Apps EPS. Le fichier « CSV OPUSS UNSS » reprend les inscrits au format attendu par OPUSS.</p>
+      <button class="btn r" id="xOpuss">CSV OPUSS UNSS (inscrits)</button>
+      <button class="btn b" id="iJson">Restaurer une sauvegarde (.json)</button><input type="file" id="fJson" accept=".json,application/json" hidden></div>
+    <p class="hint">Import possible depuis un formulaire ENT Neo ou une liste d'élèves Pronote. Le nom de l'élève sera rapproché de celui enregistré dans le portail Mes Apps EPS. Le fichier « CSV OPUSS UNSS » reprend les inscrits au format attendu par OPUSS. « Restaurer une sauvegarde » relit un fichier .json créé par le bouton « Sauvegarde complète » : réglages et données sont fusionnés avec ceux de cet appareil.</p>
     <p class="hint" id="meta"></p></div>
   <div class="card"><h2>🧹 Nettoyage</h2>
     <div class="row" style="margin-top:0"><button class="btn dng" id="clearAS">Effacer toutes les données AS</button></div>
@@ -126,6 +127,7 @@
   <label class="ck" style="margin-top:10px"><input type="checkbox" id="fIns"><span>Inscrit à l'AS</span></label>
   <label class="ck" style="margin-top:8px"><input type="checkbox" id="fCoti"><span>Cotisation réglée</span></label>
   <label class="ck" style="margin-top:8px"><input type="checkbox" id="fPap"><span>Fiche signée reçue</span></label>
+  <label class="ck" style="margin-top:8px"><input type="checkbox" id="fSect"><span>Section sportive</span></label>
   <div class="g2"><div><label class="lb2" for="fLic">N° de licence UNSS</label><input type="text" id="fLic"></div><div><label class="lb2" for="fJo">N° de jeune officiel</label><input type="text" id="fJo"></div></div>
   <label class="lb2" for="fNotes">Notes</label><textarea id="fNotes" rows="2"></textarea>
   <div class="row"><button class="btn" id="fOk">Enregistrer</button><button class="btn r" id="fX">Fermer</button><button class="btn r sm" id="fDel">Retirer de l'AS</button></div></dialog>
