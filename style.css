@@ -96,3 +96,9 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .scanview .flash.warn{background:#ff5252;color:#fff;border-color:#fff;font-size:1.05rem;padding:12px 14px;box-shadow:0 0 0 3px #ff525266}
 
 .tabs button{line-height:1.1;text-align:center;min-width:0}
+
+.btn.dng{background:linear-gradient(135deg,#ff6b6b,#e5252a);color:#fff;box-shadow:0 6px 18px #e5252a55,inset 0 1px 0 #ffffff44}
+.al{margin:4px 0 12px;padding:10px 12px;border:1px solid var(--bd,#ffffff29);border-radius:12px;background:rgba(255,255,255,.05)}
+.al b{display:block;margin-bottom:6px;font-size:.88rem}
+.al .ck{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
+.al .ck input{width:20px;height:20px;flex:none}

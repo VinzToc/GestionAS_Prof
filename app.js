@@ -157,17 +157,19 @@ function renderAppel(){const s=seance();
  $('aRes').innerHTML=q.length<2?'':L.filter(e=>A.norm(e.nom+e.prenom).includes(q)&&!estPresent(e,s)).slice(0,6).map(e=>`<li><span class="nm">${esc(nomc(e))} <span class="sb">· ${esc(e.classe)}</span> ${inscrit(e)?'':'<span class="pill ko">non inscrit</span>'}</span><button class="btn sm" data-ok="${esc(e.id)}">Présent</button></li>`).join('');
  renderStats()}
 $('aQ').oninput=renderAppel;
-$('aRes').onclick=async ev=>{const b=ev.target.closest('[data-ok]');if(b){await marque(L.find(e=>e.id===b.dataset.ok),true);$('aQ').value='';renderAppel()}};
+$('aRes').onclick=async ev=>{const b=ev.target.closest('[data-ok]');if(b){const e=L.find(x=>x.id===b.dataset.ok);await marque(e,true);$('aQ').value='';renderAppel();const mq=piecesManquantes(e);if(mq.length)toast('⚠ '+nomc(e)+' : '+mq.join(' · '))}};
 $('aPres').onclick=async ev=>{const b=ev.target.closest('[data-no]');if(b)await marque(L.find(e=>e.id===b.dataset.no),false)};
-function piecesManquantes(e){const g=G(e),m=[];if(g.Cotisation!=='Oui')m.push('cotisation non payée');if(g.Dossier_papier!=='Oui')m.push('fiche non remise');if(!licence(e))m.push('licence UNSS non saisie');return m}
+const AK='gestion_as_alertes_v1',alertes=()=>{try{return Object.assign({cot:1,pap:1,lic:1},JSON.parse(localStorage.getItem(AK)||'{}'))}catch(e){return{cot:1,pap:1,lic:1}}};
+function alertesInit(){const o=alertes();[['alCot','cot'],['alPap','pap'],['alLic','lic']].forEach(([id,k])=>{const c=$(id);c.checked=!!o[k];c.onchange=()=>{const n=alertes();n[k]=c.checked?1:0;try{localStorage.setItem(AK,JSON.stringify(n))}catch(e){}}})}
+function piecesManquantes(e){const g=G(e),o=alertes(),m=[];if(o.cot&&g.Cotisation!=='Oui')m.push('cotisation non réglée');if(o.pap&&g.Dossier_papier!=='Oui')m.push('fiche non rendue');if(o.lic&&!licence(e))m.push('licence UNSS non saisie');return m}
 function trouveCarte(t){const c=A.parseCardPayload(t);if(!c)return null;
  const e=L.find(x=>A.cardId(x)===c.id);if(e)return e;
  const m=A.matchEleve(L,c);return m.statut==='certain'?m.eleve:null}
 $('aScan').onclick=()=>{if(!A.clean($('aAct').value)&&!confirm('Aucune activité saisie : l’appel sera enregistré sans activité. Continuer ?'))return;
  scanner(async t=>{const e=trouveCarte(t);if(!e){if(A.typeCode(t)==='inscription')return'Ceci est un QR d’inscription';return'❌ Carte non reconnue'}
-  if(estPresent(e,seance()))return'Déjà présent(e) : '+nomc(e);await marque(e,true);
-  const mq=piecesManquantes(e),ok='✅ '+nomc(e)+(inscrit(e)?'':' (non inscrit)');
-  return mq.length?{warn:true,t:'⚠ '+nomc(e)+' (présent·e) — dossier incomplet : '+mq.join(' · ')}:ok},'Flashez les cartes d’AS')};
+  const mq=piecesManquantes(e),deja=estPresent(e,seance());if(!deja)await marque(e,true);
+  if(mq.length)return{warn:true,t:'⚠ '+nomc(e)+(deja?' (déjà présent·e)':' (présent·e)')+' — dossier incomplet : '+mq.join(' · ')};
+  return deja?'Déjà présent(e) : '+nomc(e):'✅ '+nomc(e)+(inscrit(e)?'':' (non inscrit)')},'Flashez les cartes d’AS')};
 function renderStats(){
  const I=L.filter(e=>PL(e).length||inscrit(e)),seances=new Map();
  L.forEach(e=>PL(e).forEach(l=>{const k=l.Date+'|'+(l.Activite||'');if(!seances.has(k))seances.set(k,{d:l.Date,a:l.Activite||'',n:0});seances.get(k).n++}));
@@ -192,9 +194,8 @@ function renderCotis(){const c=cotis();$('cUrl').value=c.u||'';$('cMont').value=
 $('cSave').onclick=()=>{const u=A.clean($('cUrl').value),m=A.clean($('cMont').value);
  if(u&&!cotisOk(u)){$('cMsg').textContent='Le lien doit commencer par https://';$('cMsg').className='hint err';return}
  try{localStorage.setItem(CK,JSON.stringify({u,m}))}catch(e){}
- $('cMsg').className='hint ok';$('cMsg').textContent=u?'Lien enregistré.':'Lien supprimé : le bouton de paiement ne sera plus proposé aux nouveaux élèves.';$('cQrBox').hidden=true;renderCotis()};
+ $('cMsg').className='hint ok';$('cMsg').textContent=u?'Lien enregistré.':'Lien supprimé : le bouton de paiement ne sera plus proposé aux nouveaux élèves.';renderCotis()};
 $('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('cLien').value);toast('Lien copié')}catch(e){$('cLien').select();toast('Sélectionnez puis copiez le lien')}};
-$('cQrBtn').onclick=()=>{try{const c=$('cQr');c.width=c.height=480;A.drawQR(c.getContext('2d'),A.makeQR($('cLien').value,'L'),0,0,480);$('cQrBox').hidden=false}catch(e){$('cQrBox').hidden=true;toast('Lien trop long pour un QR code : utilisez « Copier le lien ».')}};
 $('cCfg').onclick=()=>{const c=cotis();dl(new Blob([JSON.stringify({cotisation:{url:c.u,montant:c.m||''},as:cfgLire()},null,2)],{type:'application/json'}),'config.json')};
 
 /* ---------- Réglages de l'AS ---------- */
@@ -208,20 +209,62 @@ $('rSave').onclick=()=>{const acts=$('rActs').value.split(/\n/).map(A.clean).fil
  try{localStorage.setItem(CFG,JSON.stringify(k))}catch(e){}cfgAppliquer();renderCfg();renderCotis();
  $('rMsg').className='hint ok';$('rMsg').textContent='Réglages enregistrés. Donnez maintenant le lien Mon AS aux élèves (plus bas) : il les transmet.'};
 $('rDef').onclick=()=>{$('rActs').value=A.ACT_DEFAUT.join('\n')};
-/* ---------- Données ---------- */
+/* ---------- Données : export, imports, nettoyage ---------- */
 const dl=(blob,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-$('xAS').onclick=async()=>{try{EPS.downloadXLSX(await EPS.exportXLSX({apps:[INS,GES,PRE],ids:L.filter(e=>inscrit(e)||PL(e).length).map(e=>e.id)}),'Gestion_AS_'+A.SAISON+'.xlsx')}catch(e){toast(e.message)}};
-$('xAll').onclick=async()=>{try{EPS.downloadXLSX(await EPS.exportXLSX(),'Mes_Apps_EPS_global.xlsx')}catch(e){toast(e.message)}};
+function classeurStats(){
+ const I=L.filter(e=>inscrit(e)),ph=L.filter(e=>PL(e).length),seances=new Map(),pres=[];
+ L.forEach(e=>PL(e).forEach(l=>{const k=l.Date+'|'+(l.Activite||'');if(!seances.has(k))seances.set(k,{d:l.Date,a:l.Activite||'',n:0});seances.get(k).n++;pres.push([l.Date,l.Activite||'',e.nom,A.tc(e.prenom),e.classe])}));
+ const N=seances.size,act={};seances.forEach(s=>{const a=s.a||'(sans activité)';act[a]=act[a]||{s:0,p:0};act[a].s++;act[a].p+=s.n});
+ const ins=[['Nom','Prénom','Classe','Sexe','Date de naissance','N° licence','N° jeune officiel','Cotisation réglée','Fiche signée rendue','Activités','Compétitions UNSS','Notes'],
+  ...I.map(e=>{const r=R(e)||{},g=G(e);return[e.nom,A.tc(e.prenom),e.classe,r.Sexe||'',A.frDate(r.Naissance||e.naissance),licence(e),jo(e),g.Cotisation==='Oui'?'Oui':'Non',g.Dossier_papier==='Oui'?'Oui':'Non',r.Activites||'',r.Competitions_UNSS||'',g.Notes||'']})];
+ const sa=[['Activité','Séances','Présences','Moyenne par séance'],...Object.entries(act).sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([a,v])=>[a,v.s,v.p,+(v.p/v.s).toFixed(1)])];
+ const se=[['Nom','Prénom','Classe','Inscrit','Présences','Assiduité (%)'],...L.filter(e=>inscrit(e)||PL(e).length).sort(byName).map(e=>[e.nom,A.tc(e.prenom),e.classe,inscrit(e)?'Oui':'Non',PL(e).length,N?Math.round(100*PL(e).length/N):0])];
+ const pr=[['Date','Activité','Nom','Prénom','Classe'],...pres.sort((a,b)=>String(a[0]).localeCompare(String(b[0]))||a[2].localeCompare(b[2],'fr'))];
+ return[{name:'Inscrits',rows:ins},{name:'Stats activités',rows:sa},{name:'Stats élèves',rows:se},{name:'Présences',rows:pr}]}
+$('xAS').onclick=()=>{try{if(!L.some(e=>inscrit(e)||PL(e).length)){toast('Rien à exporter pour l’instant.');return}
+ dl(new Blob([XLS.build(classeurStats())],{type:XLS.mime}),'Gestion_AS_'+A.SAISON+'.xlsx')}catch(e){toast(e.message)}};
 $('xOpuss').onclick=()=>{const rows=[['Nom','Prénom','Sexe','Date de naissance','Classe','N° licence','N° jeune officiel','Activités','Compétitions','Sport partagé']];
  L.filter(inscrit).forEach(e=>{const r=R(e)||{};rows.push([e.nom,A.tc(e.prenom),r.Sexe||'',A.frDate(r.Naissance||e.naissance),e.classe,licence(e),jo(e),r.Activites||'',r.Competitions_UNSS||'',(r.Sport_partage==='Ne souhaite pas répondre'?'':r.Sport_partage)||''])});
  const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');dl(new Blob([csv],{type:'text/csv;charset=utf-8'}),'Inscrits_AS_'+A.SAISON+'.csv')};
 $('iEleves').onclick=()=>$('fEleves').click();
 $('fEleves').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{const r=await EPS.importFile(f);await load();toast('Import : '+(r.add||0)+' ajouté(s), '+(r.upd||0)+' mis à jour')}catch(e){alert(e.message)}};
 $('clearAS').onclick=async()=>{if(!confirm('Effacer inscriptions, suivi et présences AS de TOUS les élèves ?'))return;await EPS.delExtTous([INS,GES,PRE]);queue=[];saveQ();await load();toast('Données AS effacées')};
+
+/* ---------- Remontée vers MesAppsEPS + sauvegarde automatique dans le dossier de MesAppsEPS ---------- */
+/* Les données sont écrites dans la base commune « MesAppsEPS » (même domaine que le portail) à chaque saisie.
+   Le dossier de sauvegarde automatique est celui choisi dans le portail (base « MesAppsEPS_cfg », clé « dossier »). */
+const PORTAIL='https://vinztoc.github.io/MesAppsEPS_Prof/',MEME=location.origin==='https://vinztoc.github.io';
+const SV={dispo:!!window.showDirectoryPicker,dir:null,ok:false,dernier:0,fp:'',t:null,err:''};
+const cfgDB=(m,f)=>new Promise((ok,ko)=>{const r=indexedDB.open('MesAppsEPS_cfg',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>ko(r.error);r.onsuccess=()=>{const t=r.result.transaction('k',m),st=t.objectStore('k'),q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}});
+const empreinte=()=>{let h=5381;const s=JSON.stringify(L.map(e=>e.ext&&[e.id,e.ext[INS],e.ext[GES],e.ext[PRE]]));for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)+':'+L.length};
+const nbAS=()=>L.filter(e=>inscrit(e)||PL(e).length).length;
+async function classeurPortail(){return EPS.exportXLSX({apps:[INS,GES,PRE],ids:L.filter(e=>inscrit(e)||PL(e).length).map(e=>e.id)})}
+async function svEcrire(force){if(!(SV.dir&&SV.ok)||!nbAS())return false;const fp=empreinte();if(!force&&fp===SV.fp)return false;
+ const bytes=await classeurPortail(),jour=new Date().toISOString().slice(0,10);
+ for(const nom of['Gestion_AS_sauvegarde_auto.xlsx','Gestion_AS_sauvegarde_'+jour+'.xlsx']){const fh=await SV.dir.getFileHandle(nom,{create:true}),w=await fh.createWritable();await w.write(bytes);await w.close()}
+ try{const v=[];for await(const [n] of SV.dir.entries())if(/^Gestion_AS_sauvegarde_\d{4}-\d\d-\d\d\.xlsx$/.test(n))v.push(n);v.sort().slice(0,-7).forEach(n=>SV.dir.removeEntry(n).catch(()=>{}))}catch(e){}
+ SV.fp=fp;SV.dernier=Date.now();SV.err='';return true}
+function svPlanifie(){if(!(SV.dir&&SV.ok))return;clearTimeout(SV.t);SV.t=setTimeout(async()=>{try{if(await svEcrire(false))svRender()}catch(e){SV.ok=false;SV.err=e.message;svRender()}},3000)}
+function svRender(){const r=$('svRemonte'),p=$('svAuto'),b=$('svBtns');if(!r)return;b.innerHTML='';
+ const n=nbAS();
+ r.innerHTML=MEME?'✅ <b>Remontée vers MesAppsEPS :</b> chaque inscription, saisie de dossier et appel est enregistré directement dans MesAppsEPS Prof, sur cet appareil'+(n?' ('+n+' élève'+(n>1?'s':'')+' concerné'+(n>1?'s':'')+' pour l’instant)':'')+'. Rien à faire : retrouvez-les dans l’onglet « Élèves » du portail et dans son export global.'
+  :'ℹ️ Cette copie de Gestion AS n’est pas hébergée à l’adresse de MesAppsEPS : ses données ne remontent pas toutes seules. Téléchargez le fichier ci-dessous puis importez-le dans MesAppsEPS Prof (« Importer un fichier élève »).';
+ if(!MEME){const x=document.createElement('button');x.className='btn b';x.textContent='Fichier pour MesAppsEPS (.xlsx)';x.onclick=async()=>{try{EPS.downloadXLSX(await classeurPortail(),'Gestion_AS_pour_MesAppsEPS_'+A.SAISON+'.xlsx')}catch(e){toast(e.message)}};b.appendChild(x)}
+ else{const o=document.createElement('a');o.className='btn r';o.href=PORTAIL;o.textContent='Ouvrir MesAppsEPS Prof';b.appendChild(o)}
+ if(!SV.dispo){p.innerHTML='📱 <b>Sauvegarde automatique dans un dossier :</b> indisponible sur téléphone ou tablette (le navigateur ne le permet pas). Vos données restent dans MesAppsEPS ; pensez à utiliser l’export ci-dessous.';return}
+ if(!SV.dir){p.innerHTML='<b>Sauvegarde automatique :</b> inactive. Choisissez le dossier de sauvegarde de MesAppsEPS (le même que dans le portail) : une copie des données AS y est enregistrée automatiquement à chaque changement, avec les 7 dernières journées conservées.';
+  const x=document.createElement('button');x.className='btn';x.textContent='📁 Choisir le dossier de sauvegarde';x.onclick=svChoisir;b.appendChild(x);return}
+ if(!SV.ok){p.innerHTML='<b>Sauvegarde automatique :</b> en pause, le navigateur demande de réautoriser le dossier « '+esc(SV.dir.name)+' ».'+(SV.err?' ('+esc(SV.err)+')':'');
+  const x=document.createElement('button');x.className='btn';x.textContent='Reprendre';x.onclick=svReprendre;b.appendChild(x);return}
+ p.innerHTML='✅ <b>Sauvegarde automatique active</b> dans le dossier « '+esc(SV.dir.name)+' » (fichier Gestion_AS_sauvegarde_auto.xlsx)'+(SV.dernier?' · dernière écriture à '+new Date(SV.dernier).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'')+'.'}
+async function svChoisir(){try{const d=await window.showDirectoryPicker({id:'mesappseps',mode:'readwrite'});SV.dir=d;SV.ok=true;try{await cfgDB('readwrite',st=>st.put(d,'dossier'))}catch(e){}await svEcrire(true);toast('✅ Sauvegarde automatique activée');svRender()}catch(e){if(e.name!=='AbortError')toast('❌ '+e.message)}}
+async function svReprendre(){try{SV.ok=(await SV.dir.requestPermission({mode:'readwrite'}))==='granted';if(SV.ok)await svEcrire(true)}catch(e){SV.err=e.message}svRender()}
+async function svInit(){if(SV.dispo){try{const d=await cfgDB('readonly',st=>st.get('dossier'));if(d){SV.dir=d;SV.ok=(await d.queryPermission({mode:'readwrite'}))==='granted'}}catch(e){}}svRender();if(SV.ok)svPlanifie()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SV.dir&&SV.ok)svEcrire(false).catch(()=>{})});
 async function renderMeta(){try{const m=await EPS.meta();$('meta').textContent=m?'Dernier import : '+m.n+' ('+new Date(m.v).toLocaleString('fr-FR')+')':'Aucun import pour l’instant.'}catch(e){}}
 
-function render(){fillSel($('fcl'));renderKpis();renderList();renderQueue();renderCartes();renderAppel();renderMeta()}
-renderCfg();renderCotis();load();
+function render(){fillSel($('fcl'));renderKpis();renderList();renderQueue();renderCartes();renderAppel();renderMeta();svRender();svPlanifie()}
+renderCfg();renderCotis();alertesInit();load().then(svInit);
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__gas={load,recoit,traiteTexte,importeFichier,get L(){return L},get queue(){return queue},fiche,piecesManquantes};
+window.__gas={classeurStats,alertes,load,recoit,traiteTexte,importeFichier,get L(){return L},get queue(){return queue},fiche,piecesManquantes};
 })();
